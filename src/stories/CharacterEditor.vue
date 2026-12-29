@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { localPortrait } from "./localPortrait";
+import { ref, computed } from "vue";
 import { CharacterForm, PlayerProfile, SessionCharacter } from "../index";
 import type { CharacterDraft } from "../index";
 const atlas = new URL("./portraits.png", import.meta.url).href;
-const portraits = [
+const presets = [
   { id: "ranger", label: "Tropicielka", position: "0% 0%" },
   { id: "sailor", label: "Przewoźnik", position: "100% 0%" },
   { id: "hood", label: "Wędrowiec", position: "0% 100%" },
@@ -21,18 +22,77 @@ const mira = {
 const saved = ref(props.edit ? mira : empty);
 const draft = ref({ ...saved.value });
 const notice = ref("");
+const custom = ref("");
+const savedImage = ref("");
+const error = ref("");
+const busy = ref(false);
+const dragging = ref(false);
+let version = 0;
+const portraits = computed(() =>
+  custom.value
+    ? [...presets, { id: "custom", label: "Własny portret", position: "" }]
+    : presets,
+);
+function invalidate() {
+  version++;
+  busy.value = false;
+  error.value = "";
+  notice.value = "";
+}
+async function pick(files: FileList | null) {
+  dragging.value = false;
+  invalidate();
+  const current = version;
+  if (!files || files.length !== 1) {
+    error.value = "Wybierz jeden obraz.";
+    return;
+  }
+  busy.value = true;
+  try {
+    const image = await localPortrait(files[0]);
+    if (current !== version) return;
+    custom.value = image;
+    draft.value = { ...draft.value, portrait: "custom" };
+  } catch (e) {
+    if (current === version)
+      error.value =
+        e instanceof Error ? e.message : "Nie udało się odczytać obrazu.";
+  } finally {
+    if (current === version) busy.value = false;
+  }
+}
+function selectFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (input.files?.length) void pick(input.files);
+  input.value = "";
+}
+function changed(value: CharacterDraft) {
+  if (value.portrait !== draft.value.portrait) invalidate();
+  draft.value = value;
+  notice.value = "";
+}
 function portrait(id: string) {
+  if (id === "custom")
+    return {
+      backgroundImage: "url(" + custom.value + ")",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
   return {
     backgroundImage: "url(" + atlas + ")",
-    backgroundPosition: portraits.find((p) => p.id === id)?.position,
+    backgroundPosition: presets.find((p) => p.id === id)?.position,
   };
 }
 function save(value: CharacterDraft) {
+  savedImage.value = value.portrait === "custom" ? custom.value : "";
+  custom.value = savedImage.value;
   saved.value = value;
   draft.value = { ...value };
   notice.value = "Karta zapisana w podglądzie do odświeżenia strony.";
 }
 function reset() {
+  invalidate();
+  custom.value = savedImage.value;
   draft.value = { ...saved.value };
   notice.value = "Cofnięto niezapisane zmiany.";
 }
@@ -48,7 +108,8 @@ function reset() {
       <div class="layout">
         <section>
           <CharacterForm
-            v-model="draft"
+            :model-value="draft"
+            :busy="busy"
             :portraits="portraits"
             :labels="{
               portrait: 'Portret',
@@ -62,10 +123,34 @@ function reset() {
               cancel: saved.name ? 'Anuluj' : 'Wyczyść',
               submit: saved.name ? 'Zapisz zmiany' : 'Utwórz postać',
             }"
-            @update:model-value="notice = ''"
+            @update:model-value="changed"
             @save="save"
             @cancel="reset"
           >
+            <template #portraitPicker>
+              <label
+                class="drop"
+                :class="{ dragging }"
+                @dragover.prevent="dragging = true"
+                @dragleave="dragging = false"
+                @drop.prevent="pick($event.dataTransfer?.files ?? null)"
+              >
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  aria-label="Wybierz własny portret"
+                  @change="selectFile"
+                />
+                <span>{{
+                  busy
+                    ? "Przygotowuję podgląd…"
+                    : "Upuść portret lub wybierz plik"
+                }}</span>
+                <small>JPG lub PNG · do 1 MiB · maks. 2048 × 2048 px</small>
+                <small>Tylko lokalny podgląd · kadr ze środka</small>
+              </label>
+              <p v-if="error" role="alert">{{ error }}</p>
+            </template>
             <template #portrait="{ portrait: id }"
               ><span
                 v-if="id !== 'none'"
@@ -119,6 +204,42 @@ function reset() {
   </main>
 </template>
 <style scoped>
+.drop {
+  display: grid;
+  gap: 0.22rem;
+  position: relative;
+  cursor: pointer;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--ds-color-frame-highlight);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-color-warning);
+  background: var(--ds-color-surface-inset);
+  font-size: 0.9rem;
+}
+.drop small {
+  color: var(--ds-color-text-muted);
+  font-weight: 400;
+}
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop:focus-within,
+.drop:hover,
+.dragging {
+  box-shadow: var(--ds-focus-ring);
+  background: var(--ds-color-surface-raised);
+}
+[role="alert"] {
+  color: var(--ds-color-danger);
+  margin-bottom: 0;
+}
+
 main {
   background:
     radial-gradient(ellipse at 70% 0%, #20383b, transparent 65%),

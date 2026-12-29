@@ -8,6 +8,7 @@ export interface CharacterDraft {
   portrait: string;
 }
 const props = defineProps<{
+  busy?: boolean;
   portraits: { id: string; label: string }[];
   labels: {
     portrait: string;
@@ -31,6 +32,7 @@ function update(key: keyof CharacterDraft, value: string) {
   draft.value = { ...draft.value, [key]: value };
 }
 function save() {
+  if (props.busy) return;
   attempted.value = true;
   const { name, role, description, portrait } = draft.value;
   if (!name.trim()) {
@@ -78,6 +80,7 @@ function save() {
           >
         </label>
       </div>
+      <slot name="portraitPicker" />
     </fieldset>
     <label
       >{{ labels.name
@@ -132,7 +135,7 @@ function save() {
         "
         >{{ labels.cancel }}</Button
       >
-      <Button type="submit">{{ labels.submit }}</Button>
+      <Button type="submit" :disabled="busy">{{ labels.submit }}</Button>
     </div>
   </form>
 </template>
