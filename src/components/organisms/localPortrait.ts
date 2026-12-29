@@ -1,4 +1,4 @@
-// Storybook only. The original file never leaves the browser.
+// Send only the cropped preview, never the source file.
 export async function localPortrait(file: File) {
   if (!file.size || file.size > 1024 * 1024)
     throw new Error("Wybierz niepusty plik do 1 MiB.");
@@ -19,9 +19,11 @@ export async function localPortrait(file: File) {
       throw new Error("Obraz może mieć najwyżej 2048 × 2048 px.");
     const side = Math.min(width, height);
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = Math.min(512, side);
+    canvas.width = canvas.height = Math.min(320, side);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Podgląd obrazu jest niedostępny.");
+    ctx.fillStyle = "#131d22";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(
       bitmap,
       (width - side) / 2,
@@ -33,7 +35,12 @@ export async function localPortrait(file: File) {
       canvas.width,
       canvas.height,
     );
-    return canvas.toDataURL("image/png");
+    for (const quality of [0.88, 0.75, 0.6]) {
+      const jpeg = canvas.toDataURL("image/jpeg", quality);
+      if (jpeg.startsWith("data:image/jpeg;base64,") && jpeg.length <= 87403)
+        return jpeg;
+    }
+    throw new Error("Nie udało się zmniejszyć portretu.");
   } finally {
     bitmap.close();
   }

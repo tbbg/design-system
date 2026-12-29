@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { it, expect, vi } from "vitest";
 import CharacterEditor from "../../stories/CharacterEditor.vue";
-import { localPortrait } from "../../stories/localPortrait";
+import { localPortrait } from "./localPortrait";
 it("rejects large files and disguised markup before decoding", async () => {
   await expect(
     localPortrait(new File([new Uint8Array(1048577)], "a.png")),
@@ -23,9 +23,10 @@ it("previews a dropped portrait and restores the original on cancel", async () =
   const drawImage = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     drawImage,
+    fillRect: vi.fn(),
   } as unknown as CanvasRenderingContext2D);
   vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
-    "data:image/png;base64,AAAA",
+    "data:image/jpeg;base64,AAAA",
   );
   try {
     await drop.trigger("drop", {
