@@ -7,10 +7,26 @@ import Panel from "./components/molecules/Panel.vue";
 import PlayerIdentity from "./components/molecules/PlayerIdentity.vue";
 import Stat from "./components/molecules/Stat.vue";
 
-export { Button, ChatDock, GameLayout, Panel, PlayerIdentity, Stat };
+import PlayerProfile from "./components/molecules/PlayerProfile.vue";
+import SessionCharacter from "./components/molecules/SessionCharacter.vue";
+import ForumEntry from "./components/molecules/ForumEntry.vue";
+export {
+  Button,
+  ForumEntry,
+  SessionCharacter,
+  PlayerProfile,
+  ChatDock,
+  GameLayout,
+  Panel,
+  PlayerIdentity,
+  Stat,
+};
 export type { ButtonProps } from "./components/atoms/Button.vue";
 
 const components = [
+  ["DsForumEntry", ForumEntry],
+  ["DsSessionCharacter", SessionCharacter],
+  ["DsPlayerProfile", PlayerProfile],
   ["DsButton", Button],
   ["DsChatDock", ChatDock],
   ["DsGameLayout", GameLayout],
