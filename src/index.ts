@@ -10,7 +10,10 @@ import Stat from "./components/molecules/Stat.vue";
 import PlayerProfile from "./components/molecules/PlayerProfile.vue";
 import SessionCharacter from "./components/molecules/SessionCharacter.vue";
 import ForumEntry from "./components/molecules/ForumEntry.vue";
+import CharacterForm from "./components/organisms/CharacterForm.vue";
+export type { CharacterDraft } from "./components/organisms/CharacterForm.vue";
 export {
+  CharacterForm,
   Button,
   ForumEntry,
   SessionCharacter,
@@ -24,6 +27,7 @@ export {
 export type { ButtonProps } from "./components/atoms/Button.vue";
 
 const components = [
+  ["DsCharacterForm", CharacterForm],
   ["DsForumEntry", ForumEntry],
   ["DsSessionCharacter", SessionCharacter],
   ["DsPlayerProfile", PlayerProfile],
