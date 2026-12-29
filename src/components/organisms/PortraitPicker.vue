@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { localPortrait } from "./localPortrait";
-const props = defineProps<{ revision: number; hint: string }>();
+const props = defineProps<{
+  revision: number;
+  hint: string;
+  english?: boolean;
+}>();
 const emit = defineEmits<{
   picked: [url: string];
   pending: [state: boolean];
@@ -25,7 +29,7 @@ async function pick(files: FileList | null) {
   invalidate();
   const current = version;
   if (!files || files.length !== 1) {
-    error.value = "Wybierz jeden obraz.";
+    error.value = props.english ? "Select one image." : "Wybierz jeden obraz.";
     return;
   }
   pending(true);
@@ -35,8 +39,11 @@ async function pick(files: FileList | null) {
     emit("picked", image);
   } catch (e) {
     if (current === version)
-      error.value =
-        e instanceof Error ? e.message : "Nie udało się odczytać obrazu.";
+      error.value = props.english
+        ? "Select a valid JPEG or PNG up to 1 MiB and 2048 × 2048 px."
+        : e instanceof Error
+          ? e.message
+          : "Nie udało się odczytać obrazu.";
   } finally {
     if (current === version) pending(false);
   }
@@ -58,13 +65,20 @@ function selectFile(event: Event) {
     <input
       type="file"
       accept="image/jpeg,image/png"
-      aria-label="Wybierz własny portret"
+      :aria-label="english ? 'Select your portrait' : 'Wybierz własny portret'"
       @change="selectFile"
     />
     <span>{{
-      busy ? "Przygotowuję podgląd…" : "Upuść portret lub wybierz plik"
+      english
+        ? busy
+          ? "Preparing preview…"
+          : "Drop a portrait or select a file"
+        : busy
+          ? "Przygotowuję podgląd…"
+          : "Upuść portret lub wybierz plik"
     }}</span>
-    <small>JPG lub PNG · do 1 MiB · maks. 2048 × 2048 px</small>
+    <small v-if="english">JPG or PNG · up to 1 MiB · max. 2048 × 2048 px</small
+    ><small v-else>JPG lub PNG · do 1 MiB · maks. 2048 × 2048 px</small>
     <small>{{ hint }}</small>
   </label>
   <p v-if="error" role="alert">{{ error }}</p>
