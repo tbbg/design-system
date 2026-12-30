@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, nextTick } from "vue";
+import { ref, nextTick, computed } from "vue";
 import { Button, Panel } from "../index";
 import SessionBanner from "./SessionBanner.vue";
 
 type Screen = "name" | "home" | "return" | "create" | "session" | "error";
-const props = defineProps<{ start: Screen }>();
+const props = defineProps<{ start: Screen; locale?: "pl" | "en" }>();
+import { copy } from "./firstVisitCopy";
+const t = computed(() => copy[props.locale ?? "pl"]);
 const screen = ref(props.start);
 const name = ref(props.start === "name" ? "" : "Sójka");
 const confirm = ref(false);
@@ -40,144 +42,135 @@ function create() {
 }
 </script>
 <template>
-  <main class="scene">
+  <main class="scene" :lang="locale ?? 'pl'">
     <div class="page">
       <SessionBanner
-        ><template #chapter>RPGRoot　✦　Gra</template>Kroniki
-        Północy</SessionBanner
+        ><template #chapter>RPGRoot　✦　{{ t.game }}</template
+        >Kroniki Północy</SessionBanner
       >
       <Panel frame="ornate">
         <div class="body">
           <div ref="heading" tabindex="-1" class="heading">
             <div class="overline">
-              {{ screen === "name" ? "Profil gracza" : "Gracz　·　" + name }}
+              {{ screen === "name" ? t.profile : t.player + "　·　" + name }}
             </div>
             <h2>
               {{
                 screen === "name"
                   ? confirm
-                    ? "Tak chcesz się przedstawiać?"
-                    : "Jak mamy się do Ciebie zwracać?"
+                    ? t.confirm
+                    : t.choose
                   : screen === "home"
-                    ? "Zacznij pierwszą opowieść"
+                    ? t.start
                     : screen === "create"
-                      ? "Nowa sesja"
+                      ? t.newSession
                       : screen === "session"
                         ? saved
-                        : "Twoje sesje"
+                        : t.sessions
               }}
             </h2>
           </div>
           <template v-if="screen === 'name'">
             <p>
-              Pod tym imieniem poznają Cię gracze na wspólnym czacie. W
-              przyszłości może ono też służyć w trybie idle.
+              {{ t.intro }}
             </p>
             <form v-if="!confirm" @submit.prevent="review">
-              <label for="nick">Imię gracza w tej grze</label>
+              <label for="nick">{{ t.label }}</label>
               <input
                 ref="field"
                 id="nick"
                 v-model="name"
                 required
-                placeholder="np. Sójka"
+                :placeholder="t.example"
                 aria-describedby="once"
               />
-              <small id="once"
-                >Imię wybierasz raz dla tej gry. Za chwilę możesz je jeszcze
-                sprawdzić.</small
-              >
+              <small id="once">{{ t.once }}</small>
               <div class="note">
                 <span aria-hidden="true">✧</span>
                 <div>
-                  <strong>Imię postaci wybierasz osobno</strong>
+                  <strong>{{ t.separate }}</strong>
                   <p>
-                    W każdej sesji możesz stworzyć inną postać. W jednej możesz
-                    grać jako Mira, w drugiej jako Orin.
+                    {{ t.exampleRoles }}
                   </p>
                 </div>
               </div>
-              <Button type="submit" :disabled="!name.trim()">Dalej →</Button>
+              <Button type="submit" :disabled="!name.trim()"
+                >{{ t.next }} →</Button
+              >
             </form>
             <template v-else>
               <blockquote>{{ name }}</blockquote>
               <p>
-                Po zapisaniu nie zmienisz tego imienia w tej grze. W każdej
-                sesji nadal możesz wybrać inne imię dla postaci.
+                {{ t.warning }}
               </p>
               <div class="row">
-                <Button @click="go('home')">Zapisz i wejdź do gry</Button
-                ><Button variant="outline" @click="edit">Popraw imię</Button>
+                <Button @click="go('home')">{{ t.save }}</Button><Button
+                  variant="outline"
+                  @click="edit"
+                  >{{ t.edit }}</Button
+                >
               </div>
             </template>
           </template>
           <template v-else-if="screen === 'home'">
             <p>
-              Możesz poprowadzić własną sesję w tym świecie. Tylko uczestnicy
-              sesji zobaczą jej wpisy.
+              {{ t.lead }}
             </p>
-            <Button @click="go('create')">＋ Utwórz pierwszą sesję</Button>
+            <Button @click="go('create')">＋ {{ t.first }}</Button>
             <div class="note">
               <span aria-hidden="true">✧</span>
               <div>
-                <strong>Masz zaproszenie od Mistrza Gry?</strong>
+                <strong>{{ t.invited }}</strong>
                 <p>
-                  Otwórz otrzymany link lub przyjmij zaproszenie w zakładce
-                  Sesje. Nie musisz tworzyć własnej sesji.
+                  {{ t.follow }}
                 </p>
               </div>
             </div>
           </template>
           <template v-else-if="screen === 'create'">
             <form @submit.prevent="create">
-              <label for="title">Tytuł sesji</label
-              ><input
+              <label for="title">{{ t.title }}</label><input
                 id="title"
                 v-model="title"
                 required
-                placeholder="np. Dzwon pod wodą"
+                :placeholder="t.titleExample"
               />
-              <label for="description">Opis sesji</label
-              ><textarea
+              <label for="description">{{ t.description }}</label><textarea
                 id="description"
                 rows="3"
-                placeholder="Wprowadź graczy w swoją opowieść"
+                :placeholder="t.hint"
               ></textarea>
               <div class="row">
-                <Button type="submit" :disabled="!title.trim()"
-                  >Utwórz sesję</Button
-                ><Button
+                <Button type="submit" :disabled="!title.trim()">{{
+                  t.create
+                }}</Button><Button
                   type="button"
                   variant="outline"
                   @click="go(saved ? 'return' : 'home')"
-                  >Anuluj</Button
+                  >{{ t.cancel }}</Button
                 >
               </div>
             </form>
           </template>
           <template v-else-if="screen === 'session'">
             <p>
-              Sesja jest gotowa. Możesz napisać pierwszą scenę przed
-              zaproszeniem graczy albo zaczekać na drużynę. Jako prowadzący
-              możesz pisać bez karty postaci.
+              {{ t.ready }}
             </p>
             <div class="row">
-              <Button @click="message = 'Edytor fabularny'"
-                >Napisz pierwszy wpis</Button
-              ><Button
+              <Button @click="message = t.editor">{{ t.write }}</Button><Button
                 variant="secondary"
-                @click="message = 'Zaproszenia do sesji'"
-                >Zaproś gracza</Button
+                @click="message = t.links"
+                >{{ t.invite }}</Button
               >
             </div>
-            <p role="status" v-if="message">
-              Podgląd przejścia · {{ message }}
-            </p>
-            <button class="back" @click="go('return')">← Twoje sesje</button>
+            <p role="status" v-if="message">{{ t.preview }} · {{ message }}</p>
+            <button class="back" @click="go('return')">
+              ← {{ t.sessions }}
+            </button>
           </template>
           <template v-else-if="screen === 'return'">
             <button class="session" @click="go('session')">
-              {{ saved }} <span>Otwórz →</span>
+              {{ saved }} <span>{{ t.open }} →</span>
             </button>
             <Button
               variant="outline"
@@ -185,12 +178,12 @@ function create() {
                 title = '';
                 go('create');
               "
-              >＋ Utwórz sesję</Button
+              >＋ {{ t.create }}</Button
             >
           </template>
           <template v-else>
-            <p role="alert">Nie udało się pobrać Twoich sesji.</p>
-            <Button @click="go('return')">Spróbuj ponownie</Button>
+            <p role="alert">{{ t.failed }}</p>
+            <Button @click="go('return')">{{ t.retry }}</Button>
           </template>
         </div>
       </Panel>

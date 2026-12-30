@@ -22,3 +22,13 @@ it("distinguishes a failed lookup from an empty list", async () => {
   await w.get("button").trigger("click");
   expect(w.text()).toContain("Otwórz");
 });
+it("keeps the name when switching languages", async () => {
+  const w = mount(FirstVisit, { props: { start: "name" } });
+  expect(w.get("h2").text()).toBe("Wybierz swoje imię");
+  await w.get("input").setValue("Mira");
+  await w.setProps({ locale: "en" });
+  expect(w.get("h2").text()).toBe("Choose your name");
+  await w.get("form").trigger("submit");
+  expect(w.get("blockquote").text()).toBe("Mira");
+  expect(w.text()).toContain("permanent");
+});
