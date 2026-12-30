@@ -53,6 +53,8 @@
     "@storybook/addon-links": "^10.6.8",
     "@storybook/vue3": "^10.6.8",
     "@storybook/vue3-vite": "^10.6.8",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/vue-3": "^3.35.3",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/eslint-config-typescript": "^14.6.0",
     "@vue/test-utils": "^2.4.0",
