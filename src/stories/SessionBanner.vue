@@ -54,8 +54,10 @@
         d="M344 126h48m-37 5h23m-11 5h31m-48 5h22m5 5h13"
       />
     </svg>
-    <div class="chapter">Kroniki Północy <span>✦</span> Sesja 04</div>
-    <h1>Dzwon pod wodą</h1>
+    <div class="chapter">
+      <slot name="chapter">Kroniki Północy <span>✦</span> Sesja 04</slot>
+    </div>
+    <h1><slot>Dzwon pod wodą</slot></h1>
   </header>
 </template>
 <style scoped>
