@@ -8,8 +8,7 @@ export const copy = {
     newSession: "Nowa sesja",
     sessions: "Twoje sesje",
     game: "Gra",
-    intro:
-      "Pod tym imieniem poznają Cię gracze na wspólnym czacie. W przyszłości może ono też służyć w trybie idle.",
+    intro: "Pod tym imieniem poznają Cię gracze na wspólnym czacie.",
     label: "Imię gracza w tej grze",
     example: "np. Sójka",
     once: "Imię wybierasz raz dla tej gry. Za chwilę możesz je jeszcze sprawdzić.",
@@ -52,8 +51,7 @@ export const copy = {
     newSession: "New session",
     sessions: "Your sessions",
     game: "Game",
-    intro:
-      "Players will know you by this name in the shared chat. It may also be used in a future idle mode.",
+    intro: "Players will know you by this name in the shared chat.",
     label: "Player name in this game",
     example: "e.g. Jay",
     once: "You choose this name once per game. You can review it before saving.",
