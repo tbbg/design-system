@@ -1,15 +1,16 @@
 <template>
   <div class="ds-chat-dock">
-    <section
+    <dialog
+      ref="panel"
+      :class="size"
+      @cancel.prevent="emit('restore')"
       v-show="modelValue"
       :id="panelId"
       class="ds-chat-dock__panel"
-      role="region"
       :aria-label="title"
     >
       <header class="ds-chat-dock__header">
         <div class="ds-chat-dock__heading">
-          <span class="ds-chat-dock__eyebrow">COMMUNICATIONS</span>
           <h2 class="ds-chat-dock__title">{{ title }}</h2>
         </div>
         <button
@@ -26,42 +27,83 @@
       <div class="ds-chat-dock__content">
         <slot />
       </div>
-    </section>
+    </dialog>
     <button
       v-if="!modelValue"
       type="button"
       class="ds-chat-dock__reopen"
       :aria-label="reopenLabel"
+      :title="reopenLabel"
       :aria-controls="panelId"
       aria-expanded="false"
       @click="setOpen(true)"
     >
-      <span class="ds-chat-dock__reopen-mark" aria-hidden="true">✦</span>
-      <span>{{ title }}</span>
-      <span class="ds-chat-dock__reopen-hint">Open</span>
+      <svg
+        width="23"
+        height="23"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+        />
+        <path d="M7 10h10M7 13h6" />
+      </svg>
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance } from "vue";
+import { getCurrentInstance, ref, watch, onBeforeUnmount } from "vue";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: boolean;
+    size?: "mini" | "large" | "max";
     title?: string;
     reopenLabel?: string;
     closeLabel?: string;
   }>(),
   {
     modelValue: true,
+    size: "large",
     title: "Game chat",
     reopenLabel: "Open game chat",
     closeLabel: "Close game chat",
   },
 );
 
+const panel = ref<HTMLDialogElement>();
+watch(
+  () => [props.modelValue, props.size, panel.value],
+  () => {
+    const el = panel.value;
+    if (!el) return;
+    if (!el.showModal) return;
+    if (!props.modelValue) {
+      el.close();
+      return;
+    }
+    if (props.size === "max") {
+      if (!el.matches(":modal")) {
+        el.close();
+        el.showModal();
+      }
+    } else {
+      if (el.matches(":modal")) el.close();
+      if (!el.open) el.show();
+    }
+  },
+  { flush: "post" },
+);
+onBeforeUnmount(() => panel.value?.close?.());
+
 const emit = defineEmits<{
+  restore: [];
   "update:modelValue": [value: boolean];
 }>();
 
@@ -74,15 +116,24 @@ function setOpen(value: boolean) {
 
 <style scoped>
 .ds-chat-dock {
-  position: sticky;
-  z-index: 2;
+  position: fixed;
+  right: 0.6rem;
+  z-index: 20;
   bottom: 0;
-  width: 100%;
+  width: fit-content;
   color: var(--ds-color-text);
 }
 
 .ds-chat-dock__panel {
-  max-height: min(28rem, 52vh);
+  position: static;
+  margin: 0;
+  box-sizing: border-box;
+  color: inherit;
+  padding: 0;
+  width: min(32rem, calc(100vw - 1.2rem));
+  height: min(32rem, 72dvh);
+  max-width: none;
+  max-height: 100dvh;
   overflow: auto;
   border: 1px solid var(--ds-color-border-strong);
   border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
@@ -90,25 +141,38 @@ function setOpen(value: boolean) {
   box-shadow: 0 -1rem 3rem rgb(0 0 0 / 24%);
 }
 
+.ds-chat-dock__panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ds-chat-dock__panel.mini {
+  width: min(23rem, calc(100vw - 1.2rem));
+  height: min(22rem, 55dvh);
+}
+.ds-chat-dock__panel.max {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+:global(body:has(.ds-chat-dock__panel:modal)) {
+  overflow: hidden;
+}
 .ds-chat-dock__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.4rem 0.8rem;
   border-bottom: 1px solid var(--ds-color-border);
 }
 
 .ds-chat-dock__heading {
   display: grid;
   gap: 0.2rem;
-}
-
-.ds-chat-dock__eyebrow {
-  color: var(--ds-color-accent);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
 }
 
 .ds-chat-dock__title {
@@ -133,33 +197,49 @@ function setOpen(value: boolean) {
 }
 
 .ds-chat-dock__content {
-  padding: 1rem 1.1rem;
+  padding: 0.65rem;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .ds-chat-dock__reopen {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 3rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--ds-color-border-strong);
-  border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: max(0.6rem, env(safe-area-inset-bottom));
   background: var(--ds-color-surface-raised);
-  color: var(--ds-color-text);
-  box-shadow: 0 -0.5rem 1.8rem rgb(0 0 0 / 18%);
-  font-size: 0.84rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.ds-chat-dock__reopen-mark {
   color: var(--ds-color-accent);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #0005;
 }
-
-.ds-chat-dock__reopen-hint {
-  margin-left: auto;
-  color: var(--ds-color-text-muted);
-  font-size: 0.72rem;
-  font-weight: 500;
+.ds-chat-dock__content :deep(.chat-window) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(3rem, 1fr) auto;
+  gap: 0.55rem;
+}
+.ds-chat-dock__content :deep(.chat-size-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+.ds-chat-dock__content :deep(.chat-size-controls button) {
+  flex: auto;
+  padding: 0.45rem 0.35rem;
+  min-height: 36px;
+}
+.ds-chat-dock__content :deep(.chat-size-controls button[aria-pressed="true"]) {
+  color: var(--ds-color-accent);
+  border-color: currentColor;
+}
+.ds-chat-dock__content :deep(.chat-composer input) {
+  font-size: 1rem;
 }
 </style>
