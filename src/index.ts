@@ -1,4 +1,6 @@
+import PortraitPicker from "./components/organisms/PortraitPicker.vue";
 import type { App, Plugin } from "vue";
+export { default as SessionIntro } from "./components/molecules/SessionIntro.vue";
 import "./styles/tokens.css";
 import Button from "./components/atoms/Button.vue";
 import ChatDock from "./components/organisms/ChatDock.vue";
@@ -10,7 +12,11 @@ import Stat from "./components/molecules/Stat.vue";
 import PlayerProfile from "./components/molecules/PlayerProfile.vue";
 import SessionCharacter from "./components/molecules/SessionCharacter.vue";
 import ForumEntry from "./components/molecules/ForumEntry.vue";
+import CharacterForm from "./components/organisms/CharacterForm.vue";
+export type { CharacterDraft } from "./components/organisms/CharacterForm.vue";
 export {
+  PortraitPicker,
+  CharacterForm,
   Button,
   ForumEntry,
   SessionCharacter,
@@ -24,6 +30,8 @@ export {
 export type { ButtonProps } from "./components/atoms/Button.vue";
 
 const components = [
+  ["DsPortraitPicker", PortraitPicker],
+  ["DsCharacterForm", CharacterForm],
   ["DsForumEntry", ForumEntry],
   ["DsSessionCharacter", SessionCharacter],
   ["DsPlayerProfile", PlayerProfile],
