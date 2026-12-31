@@ -18,7 +18,7 @@ type Story = StoryObj;
 export const PlayScreen: Story = {
   render: () => ({
     components: { ChatDock, GameLayout, Panel, PlayerIdentity, Stat },
-    data: () => ({ chatOpen: true }),
+    data: () => ({ chatOpen: true, size: "large" }),
     template: `
       <GameLayout>
         <template #header>
@@ -53,9 +53,9 @@ export const PlayScreen: Story = {
           </Panel>
         </template>
         <template #chat>
-          <ChatDock v-model="chatOpen">
+          <ChatDock v-model="chatOpen" :size="size" @restore="size=\'large\'">
             <div style="color:var(--ds-color-text-muted);font-size:.85rem">
-              The group can keep conversation close without crowding the play space.
+              <button v-for="mode in ['mini','large','max']" :key="mode" @click="size=mode">{{mode}}</button>
             </div>
           </ChatDock>
         </template>
