@@ -50,3 +50,4 @@ const plugin: Plugin = {
 };
 
 export default plugin;
+export { default as FeedbackDialog } from "./components/organisms/FeedbackDialog.vue";
