@@ -50,5 +50,6 @@ const plugin: Plugin = {
 };
 
 export default plugin;
+export { default as FeedbackDialog } from "./components/organisms/FeedbackDialog.vue";
 export { default as SessionLayers } from "./components/molecules/SessionLayers.vue";
 export { default as PlayerNote } from "./components/molecules/PlayerNote.vue";
