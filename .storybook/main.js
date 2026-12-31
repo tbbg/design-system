@@ -40,7 +40,7 @@ const config = {
   },
 
   // 6️⃣ Static assets (icons, fonts)
-  // staticDirs: ["../public"],
+  staticDirs: ["../public"],
 
   // 7️⃣ Compose remote Storybooks (optional)
   refs: {
